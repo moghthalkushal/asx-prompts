@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASX Prompt Library | LLM Tools</title>
+    <meta name="description" content="A curated collection of ASX-specific prompts for financial analysis using LLMs.">
+    
+    <!-- Tailwind CSS for rapid styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Smooth scrolling */
+        html { scroll-behavior: smooth; }
+        
+        /* Custom Scrollbar for code blocks */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Toast Animation */
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .toast {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        .toast.hiding {
+            animation: fadeOut 0.3s ease-in forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-700 rounded-lg flex items-center justify-center text-white font-bold text-sm">ASX</div>
+                <h1 class="font-bold text-lg tracking-tight">Prompt Library</h1>
+            </div>
+            <a href="https://github.com" target="_blank" class="text-sm text-slate-500 hover:text-blue-700 font-medium transition-colors">
+                About
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full max-w-3xl mx-auto px-4 py-8 space-y-8">
+
+        <!-- Intro Card -->
+        <div class="bg-blue-700 rounded-2xl p-6 text-white shadow-lg shadow-blue-900/10">
+            <h2 class="text-2xl font-bold mb-2">Australian Market Analyst</h2>
+            <p class="text-blue-100 mb-6">Master prompts tailored for the ASX (Franking credits, Resources, A-REITs, and Banks). Optimized for ChatGPT, Claude, and Gemini.</p>
+            
+            <!-- Search Input -->
+            <div class="relative">
+                <svg class="absolute left-3 top-3.5 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" id="searchInput" placeholder="Search prompts (e.g., 'Dividends', 'Small Cap')..." 
+                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-blue-500/30 transition-shadow font-medium">
+            </div>
+        </div>
+
+        <!-- Prompts Container -->
+        <div id="promptsList" class="space-y-6">
+            <!-- Prompts will be injected here via JS -->
+        </div>
+
+        <!-- Global Add-on Section -->
+        <div class="mt-12 pt-8 border-t border-slate-200">
+            <div class="bg-slate-900 rounded-2xl p-6 text-slate-200 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        Global Rule Injection
+                    </h3>
+                    <button onclick="copyToClipboard('global-rules')" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg transition-colors border border-slate-700 font-medium">
+                        Copy Rules
+                    </button>
+                </div>
+                <p class="text-sm text-slate-400 mb-4">Paste this at the end of *any* prompt above to enforce strict output formatting and fact-checking.</p>
+                <div class="bg-black/50 rounded-xl p-4 border border-slate-700 overflow-x-auto">
+                    <pre id="global-rules" class="font-mono text-xs text-green-400 whitespace-pre-wrap">Rules:
+1. Separate facts vs assumptions.
+2. Start with bear case first.
+3. If data is missing, say Unknown + list what to verify (annual report, investor presentation, Appendix 4C, ASX announcements).
+4. End with a 10-point verification checklist.
+5. If you tell me your goal (e.g., ASX dividend + franking, resources swing, A-REIT rate play, small-cap hunting), I’ll tailor one “master prompt” that always outputs in your preferred structure.</pre>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 text-center text-slate-400 text-sm">
+        <p>Use these prompts with caution. LLMs can hallucinate financial data.</p>
+        <p class="mt-2">Always verify against source documents.</p>
+        <div class="mt-8 pt-6 border-t border-slate-200 w-full max-w-xs mx-auto">
+            <p class="text-xs text-slate-500">
+                Created by 
+                <a href="https://github.com/moghthalkushal" target="_blank" class="font-medium text-blue-600 hover:text-blue-800 hover:underline transition-colors">
+                    @moghthalkushal
+                </a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 hidden z-50">
+        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        <span class="font-medium">Copied to clipboard</span>
+    </div>
+
+    <!-- Data & Script -->
+    <script>
+        const prompts = [
+            {
+                id: 1,
+                title: "ASX Equity Screener",
+                tags: ["Screening", "ASX 200", "Small Cap"],
+                content: `You are a senior ASX equity research analyst. Build a screening report and return Top 15 ASX-listed candidates aligned to my profile.
+
+My profile:
+Risk: [Low/Med/High] | Horizon: [1–3y / 3–5y / 5y+] | Style: [Value/GARP/Growth/Dividend]
+Capital: [$] | SIP/One-time: [ ] | Sector preferences: [ ] | Avoid: [ ]
+
+Must screen for (5Y trend where available):
+1. Revenue/EPS growth, margin trend, ROIC/ROE/ROA
+2. Balance sheet: Net debt/EBITDA, interest cover, liquidity
+3. Cash conversion: CFO vs NPAT, working capital quality
+4. Dividend sustainability: payout ratio + FCF coverage
+5. Valuation: PE, EV/EBITDA, P/B, FCF yield vs peers + own history
+
+Australia-specific checks (mandatory):
+- Franking % and dividend profile (fully/partly franked)
+- Commodity exposure (iron ore/coal/LNG/lithium) and China sensitivity
+- A-REIT metrics (if applicable): FFO/AFFO, NTA, gearing, WACD, occupancy
+- Banks/financials: NIM, CET1 capital, loan book mix, arrears trends
+- Governance: insider selling, dilution, frequent cap raises, related parties
+
+Output format:
+1. Summary table (Ticker, Sector, Market Cap, ROIC/ROE, 5Y EPS CAGR, Net debt/EBITDA, FCF yield, Dividend yield, Franking %, Valuation vs peers, 1-line thesis)
+2. For each pick: bull/base/bear thesis + key risks + what must go right
+3. “Reject list”: 10 near-misses and why they failed.`
+            },
+            {
+                id: 2,
+                title: "ASX Valuation Pack",
+                tags: ["Valuation", "DCF", "Franking"],
+                content: `You are an ASX valuation specialist. Value [Company] (ASX:[Ticker]) using:
+DCF (FCFF) + relative multiples + a dividend/franking sanity check.
+
+Model requirements:
+- 5-year forecast with explicit drivers (volume/price, capacity, mix, churn, etc.)
+- Margin bridge and reinvestment logic
+- WACC assumptions stated clearly; terminal value with both perpetuity and exit multiple
+- Sensitivities: discount rate × terminal growth; margin × revenue growth
+
+Australia add-ons:
+- If dividends matter: include a franking-adjusted yield view (don’t assume investor tax rate; provide a range).
+- If resources: include cycle-normalized earnings scenario and commodity sensitivity.
+- If A-REIT: value using FFO/AFFO and cap-rate/NTA cross-check.
+
+Deliver: valuation range, base case, key 5 assumptions that can break it, and “what to verify in annual report / investor presentation”.`
+            },
+            {
+                id: 3,
+                title: "Dividend + Franking Portfolio",
+                tags: ["Income", "Defensive", "Portfolio"],
+                content: `Build an ASX income portfolio targeting reliable dividends with franking benefits.
+Inputs: capital $[ ], annual income target $[ ], risk [ ], horizon [ ].
+
+Requirements:
+- 12–18 stocks/ETFs with weights
+- Separate into “Core defensives” vs “Cyclicals” vs “satellite growth income”
+- For each: dividend yield, payout ratio, FCF coverage, franking %, dividend stability (cuts/suspensions history), and balance-sheet safety
+
+Output: projected annual income range + top risks + rebalancing rules.`
+            },
+            {
+                id: 4,
+                title: "Small-Cap Health Check",
+                tags: ["Small Cap", "Appendix 4C", "Dilution"],
+                content: `You are an ASX small-cap due diligence analyst. Evaluate ASX:[Ticker] with a focus on survival and dilution risk.
+
+Must include:
+1. Cash runway (months) based on latest Appendix 4C / cashflow statement
+2. Burn rate trend and funding history (placements, SPPs, options, convertibles)
+3. Revenue reality check (customer concentration, contract quality, milestones)
+4. Governance: director incentives, related party payments, option overhang
+5. Key catalysts + “red flags that kill the thesis”
+
+Output: scorecard (0–10) across runway, dilution risk, business traction, governance, and catalyst quality + conclusion.`
+            },
+            {
+                id: 5,
+                title: "A-REIT Analyzer",
+                tags: ["Real Estate", "Property", "Rates"],
+                content: `Analyze ASX A-REIT [Ticker] like a real-estate analyst.
+Include: portfolio mix, occupancy, WALE, rent reversion, development pipeline, cap rates, gearing, debt maturity ladder, hedging, WACD, interest cover.
+
+Provide:
+1. FFO/AFFO outlook and payout sustainability
+2. NTA vs price and what’s implied
+3. Rate-sensitivity scenarios (100/200 bps)
+
+Output: investment thesis + top 10 risks + key quarterly metrics to track.`
+            },
+            {
+                id: 6,
+                title: "Banks & Insurers Deep Dive",
+                tags: ["Financials", "Big 4", "Insurance"],
+                content: `Analyze ASX financial [Ticker] with bank/insurer metrics.
+
+Bank metrics: NIM, CET1, cost-to-income, loan growth, deposit mix, arrears, exposure to housing vs business, stress scenario.
+Insurer metrics: premium growth, combined ratio, reserve adequacy, investment portfolio rate sensitivity.
+
+Output: bull/base/bear + what macro conditions help/hurt + valuation vs peers.`
+            },
+            {
+                id: 7,
+                title: "Resources Cycle Memo",
+                tags: ["Mining", "Lithium", "Iron Ore", "Energy"],
+                content: `You are an Australia resources analyst. For ASX:[Ticker], build a cycle-aware view:
+
+1. Commodity price sensitivity (table)
+2. Cost curve position (AISC/FOB where relevant)
+3. CAPEX plan + sustaining vs growth capex
+4. Balance sheet resilience under down-cycle
+5. China demand + AUD/USD sensitivity
+
+Output: normalized earnings estimate, downside case, and 5 leading indicators to watch.`
+            },
+            {
+                id: 8,
+                title: "Earnings & Guidance Intel",
+                tags: ["Reporting Season", "Guidance", "Strategy"],
+                content: `Summarize ASX:[Ticker] last 2 results (annual/half-year) + any recent trading updates.
+Extract: guidance, revisions, margin drivers, capex, cash conversion, and management tone shifts.
+
+Output: “What they said / What it implies / What I must verify” + 10 questions for next call.`
+            },
+            {
+                id: 9,
+                title: "Portfolio Risk Heatmap",
+                tags: ["Risk", "Macro", "Correlation"],
+                content: `Act as a portfolio risk analyst for an Australian investor. My holdings: [ticker-weight-entry].
+
+Analyze:
+1. Concentration by sector (banks/resources/REITs), factor (value/quality/momentum), and macro drivers
+2. AUD exposure and global revenue mix
+3. Correlations + hidden overlaps (China/commodities/housing cycle)
+4. Stress scenarios: China slowdown, iron ore -30%, RBA hikes, AUD spike, recession
+
+Output: 1-page summary + actions (trim/add/hedge conceptually).`
+            },
+            {
+                id: 10,
+                title: "Governance \"Reject List\"",
+                tags: ["Due Diligence", "Red Flags", "Safety"],
+                content: `Create a governance red-flag report for ASX:[Ticker].
+
+Check: dilution history, frequent placements, related party payments, executive turnover, auditor issues, optimistic guidance reversals, option overhang, poor cash conversion.
+
+Output: red-flag score + evidence checklist + decision: investable vs watchlist vs avoid.`
+            }
+        ];
+
+        // Render Prompts
+        const promptsList = document.getElementById('promptsList');
+        const searchInput = document.getElementById('searchInput');
+
+        function renderPrompts(filterText = '') {
+            promptsList.innerHTML = '';
+            
+            const filtered = prompts.filter(p => 
+                p.title.toLowerCase().includes(filterText.toLowerCase()) || 
+                p.tags.some(tag => tag.toLowerCase().includes(filterText.toLowerCase())) ||
+                p.content.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                promptsList.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <p class="text-lg">No prompts found matching "${filterText}"</p>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(prompt => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden";
+                
+                card.innerHTML = `
+                    <div class="p-5 border-b border-slate-100 flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-3 mb-1">
+                                <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-0.5 rounded-full">#${prompt.id}</span>
+                                <h3 class="font-bold text-lg text-slate-800">${prompt.title}</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                ${prompt.tags.map(tag => `<span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">${tag}</span>`).join('')}
+                            </div>
+                        </div>
+                        <button onclick="copyToClipboard('prompt-${prompt.id}')" class="group flex items-center gap-2 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 hover:border-blue-200 px-4 py-2 rounded-lg transition-all active:scale-95">
+                            <span class="text-sm font-medium">Copy</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                        </button>
+                    </div>
+                    <div class="p-0 bg-slate-50/50">
+                        <pre id="prompt-${prompt.id}" class="p-5 font-mono text-sm text-slate-700 whitespace-pre-wrap leading-relaxed overflow-x-auto custom-scrollbar border-l-4 border-transparent hover:border-blue-300 transition-colors">${prompt.content}</pre>
+                    </div>
+                `;
+                promptsList.appendChild(card);
+            });
+        }
+
+        // Copy Logic
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                // Fallback for older browsers
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("Copy");
+                textArea.remove();
+                showToast();
+            });
+        }
+
+        // Toast Logic
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('hidden', 'hiding');
+            
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('hiding');
+                }, 300);
+            }, 2000);
+        }
+
+        // Search Listener
+        searchInput.addEventListener('input', (e) => {
+            renderPrompts(e.target.value);
+        });
+
+        // Initial Render
+        renderPrompts();
+
+    </script>
+</body>
+</html>
